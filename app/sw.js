@@ -19,7 +19,7 @@
  */
 'use strict';
 
-const VERSION = 'v79';
+const VERSION = 'v80';
 const CACHE   = 'checkin-app-' + VERSION;
 
 /* Lo que hace falta para que la pantalla se dibuje entera sin red. Las cifras
@@ -199,7 +199,7 @@ self.addEventListener('push', event => {
       titulo: 'Un Check-in por la Vida',
       texto: 'Hay novedades de la ruta que ayudaste a financiar.'
     };
-    let aviso = POR_DEFECTO, estado = '', vuelo = '', personal = '';
+    let aviso = POR_DEFECTO, estado = '', vuelo = '', personal = '', etapa = null;
     try {
       const yo = await leerBD('yo');
       if (yo && yo.api) {
@@ -230,6 +230,7 @@ self.addEventListener('push', event => {
              por haber visto la primera. */
           vuelo = r.vuelo || '';
           personal = r.personal || '';
+          etapa = r.etapa || null;
         }
       }
     } catch (e) {}
@@ -258,13 +259,55 @@ self.addEventListener('push', event => {
        vi» de la ruta: el servidor ya lo da una sola vez por teléfono. El de la
        web abre la portada, donde está su nombre; el del ranking, la app. */
     if (personal) {
-      return self.registration.showNotification(aviso.titulo, {
+      await guardarBD({ id: 'ultimoPersonal', tipo: personal, titulo: aviso.titulo, texto: aviso.texto, t: Date.now() });
+      await self.registration.showNotification(aviso.titulo, {
         body: aviso.texto,
         icon: '../img/icon-192.png',
         badge: '../img/icon-192.png',
         tag: 'cxv-personal-' + personal,
         data: { url: personal === 'web' ? '../' : './' }
       });
+      /* ⚠️ Y LA ETAPA, SI ES NUEVA PARA ESTE TELÉFONO (5b, 2026-11-28). El push
+         que despertó al worker pudo ser el de la etapa: si el personal se lo
+         ganaba, esa etapa no se volvía a mandar nunca y este teléfono la
+         perdía. Con la marca de siempre, una etapa ya vista no se repite. */
+      if (etapa && etapa.estado && etapa.aviso && etapa.aviso.titulo) {
+        const v0 = await leerBD('visto');
+        const vs = (v0 && v0.porRuta && typeof v0.porRuta === 'object') ? v0.porRuta : {};
+        const rt = etapa.vuelo || '-';
+        if (vs[rt] !== etapa.estado) {
+          vs[rt] = etapa.estado;
+          await guardarBD({ id: 'visto', porRuta: vs });
+          await self.registration.showNotification(etapa.aviso.titulo, {
+            body: etapa.aviso.texto,
+            icon: '../img/icon-192.png',
+            badge: '../img/icon-192.png',
+            tag: 'cxv-vuelo' + (etapa.vuelo ? '-' + etapa.vuelo : '') + '-' + etapa.estado,
+            renotify: false,
+            data: { url: './' }
+          });
+        }
+      }
+      return;
+    }
+    /* ⚠️ SIN NADA DE LA RUTA QUE DECIR —una etapa sin aviso, o el servidor que
+       no contestó— Y CON UN PERSONAL DE LAS ÚLTIMAS 24 H, SE REPITE ÉSE, EN
+       SILENCIO Y CON SU ETIQUETA (5b). Casi siempre es el mismo push entregado
+       dos veces: el genérico «Hay novedades de la ruta» anunciaba una novedad
+       que no había. Algo hay que mostrar: un push sin notificación hace que el
+       navegador muestre la suya. */
+    if (!estado) {
+      const ult = await leerBD('ultimoPersonal');
+      if (ult && ult.titulo && Date.now() - (ult.t || 0) < 86400000) {
+        return self.registration.showNotification(ult.titulo, {
+          body: ult.texto,
+          icon: '../img/icon-192.png',
+          badge: '../img/icon-192.png',
+          tag: 'cxv-personal-' + ult.tipo,
+          silent: true,
+          data: { url: ult.tipo === 'web' ? '../' : './' }
+        });
+      }
     }
     const visto = await leerBD('visto');
     const vistas = (visto && visto.porRuta && typeof visto.porRuta === 'object') ? visto.porRuta : {};
