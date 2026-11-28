@@ -1019,6 +1019,15 @@
     $('t-activar').textContent = activo ? 'Tu Boarding Pass de papel'
                                         : 'Activa tu Boarding Pass';
 
+    /* Otro Héroe (2026-11-28): con el pase activo, un código suyo y un
+       servidor que cuente Héroes. Sin código propio —activada a mano por el
+       equipo— el servidor no le suma ninguno, y un campo que siempre contesta
+       «no» es peor que no tenerlo. El script en línea de `app/index.html`
+       repite esta condición para el primer pintado. */
+    var conHeroes = activo && !!(yo && yo.codigo) && typeof (yo && yo.heroes) === 'number';
+    $('sumar-heroe').hidden = !conHeroes;
+    if (conHeroes) $('heroes-n').textContent = enEspanol(yo.heroes);
+
     $('pase-falta').hidden = activo;
     if (activo) $('pase').removeAttribute('data-falta');
     else        $('pase').setAttribute('data-falta', '');
@@ -1149,9 +1158,13 @@
         nombreParaComparar(yoServidor.nombreCompleto || yoServidor.nombre)) return;
     var activo = !!yoServidor.activo;
     var codigo = activo ? String(yoServidor.codigo || '') : '';
-    if (perfil.activo === activo && (perfil.codigo || '') === codigo) return;
+    /* Los Héroes también (2026-11-28): el primer pintado muestra «Héroes
+       adoptados» con este número, sin esperar al servidor. */
+    var heroes = typeof yoServidor.heroes === 'number' ? yoServidor.heroes : undefined;
+    if (perfil.activo === activo && (perfil.codigo || '') === codigo && perfil.heroes === heroes) return;
     perfil.activo = activo;
     perfil.codigo = codigo;
+    if (heroes === undefined) delete perfil.heroes; else perfil.heroes = heroes;
     escribir(K_PERFIL, perfil);
   }
 
@@ -1391,6 +1404,7 @@
       var yoLocal = { nombre: primerNombre(perfil.nombre), nombreCompleto: perfil.nombre,
                       ticket: perfil.ticket || '', id: (leer(K_YO, {}) || {}).id || '',
                       codigo: perfil.codigo || '', activo: perfil.activo === true || !!perfil.codigo,
+                      heroes: typeof perfil.heroes === 'number' ? perfil.heroes : undefined,
                       tripulacion: 0, local: true };
       pintarPersona(yoLocal);
       /* ⚠️ Y LAS MISIONES TAMBIÉN. `pintarPersona` muestra el bloque, pero
@@ -1496,6 +1510,7 @@
         try { if (window.CXV.leerCola().length) window.CXV.enviarPendientes(); } catch (eC) {}
         latido('listo', horaCorta());
         pintarRanking(r.ranking);
+        burbuja.datos(r.ultimosActivados);
         pintarVuelo(r.vuelo, r.ososActivados, r.vendidos, r.avance);
         if (r.vuelo && r.vuelo.esCampania !== false) {
           escribir(K_CIFRAS, { t: Date.now(), a: r.vuelo.adoptados, m: r.vuelo.meta, r: r.vuelo.ruta,
@@ -1712,9 +1727,9 @@
          punto separa miles. */
       b.textContent = enEspanol(p.cuantos);
       c.appendChild(b);
-      // «1 a bordo» y «3 a bordo» se dicen igual: el ternario que había acá
-      // tenía las dos ramas idénticas.
-      c.appendChild(document.createTextNode(' a bordo'));
+      /* En puntos desde el 2026-11-28: los Héroes propios suman igual que la
+         gente que uno trae, y «a bordo» decía sólo lo segundo. */
+      c.appendChild(document.createTextNode(p.cuantos === 1 ? ' punto' : ' puntos'));
       li.appendChild(n); li.appendChild(c);
       ol.appendChild(li);
     });
@@ -1739,8 +1754,8 @@
     if (mas && fuera > 0) {
       mas.hidden = false;
       mas.textContent = fuera === 1
-        ? 'Y un oncoaliado más que también trajo gente.'
-        : 'Y ' + fuera + ' oncoaliados más que también trajeron gente.';
+        ? 'Y un oncoaliado más que también suma puntos.'
+        : 'Y ' + fuera + ' oncoaliados más que también suman puntos.';
     } else if (mas) mas.hidden = true;
 
     /* A quien no entró en la lista se le dice dónde está y cuánto le falta.
@@ -1774,8 +1789,9 @@
       var falta = (servidorNuevo && typeof r.faltanPara === 'number' && r.faltanPara > 0)
         ? r.faltanPara
         : (cuarta ? Math.max(cuarta.cuantos - r.miCuenta + 1, 1) : 1);
-      vosTxt.innerHTML = 'Vas <b>' + enEspanol(r.miCuenta) + ' a bordo</b>. Con '
-        + (falta === 1 ? '<b>una persona m\u00e1s</b> entras' : '<b>' + enEspanol(falta) + ' m\u00e1s</b> entras')
+      vosTxt.innerHTML = 'Vas <b>' + enEspanol(r.miCuenta) + (r.miCuenta === 1 ? ' punto' : ' puntos')
+        + '</b>. Con '
+        + (falta === 1 ? '<b>un punto m\u00e1s</b> entras' : '<b>' + enEspanol(falta) + ' puntos m\u00e1s</b> entras')
         + ' al Top ' + TOPE_VISIBLE + '.';
     } else {
       /* ⚠️ NO DICE «NO HAS SUMADO A NADIE», Y ES POR UNA CONTRADICCIÓN REAL.
@@ -1786,9 +1802,109 @@
          Lo único cierto en las dos situaciones es que no está en el Top 4, y
          eso es lo que dice ahora. */
       vosTxt.innerHTML = 'Todav\u00eda no entras al Top ' + TOPE_VISIBLE
-        + '. <b>Comparte tu c\u00f3digo</b> y empieza a escalar posiciones.';
+        + '. <b>Activa cada H\u00e9roe y comparte tu c\u00f3digo</b> para escalar posiciones.';
     }
   }
+
+  // ── El Héroe que se asoma y su burbuja (2026-11-28) ─────────────────────
+  /* El mismo oso de la portada, con la misma burbuja: las últimas 3 personas
+     que activaron un código con producto (las arma el servidor), y un
+     «¡Gracias!». Acá no hay un oso grande que se vaya, así que entra al bajar.
+     Se guarda al llegar al pie, con la bienvenida o el aviso de instalar a la
+     vista y —por CSS— con un campo enfocado. La burbuja acompaña sólo la
+     PRIMERA aparición del oso en la visita; la cruz la cierra, deja al oso y
+     guarda la `version` en `cxv.burbuja`, la misma clave de la portada:
+     cerrada allá, cerrada acá, y vuelve sólo con nombres nuevos.
+     ⚠️ COPIA DEL MÓDULO DE LA PORTADA (`index.html`, «La burbuja del oso»):
+     sin build no hay dónde compartirlo. Si cambia uno, cambia el otro. */
+  var burbuja = (function () {
+    var caja = $('burbuja');
+    var nada = { datos: function () {}, oso: function () {} };
+    if (!caja) return nada;
+    var CLAVE = 'cxv.burbuja';
+    var nombres = [], version = '', osoVisible = false, vuelta = 'antes', cerrada = '';
+    try { cerrada = localStorage.getItem(CLAVE) || ''; } catch (e) {}
+    var ver = function () {
+      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada
+                                       && osoVisible && vuelta === 'durante');
+    };
+    $('burbuja-cerrar').addEventListener('click', function () {
+      cerrada = version;
+      try { localStorage.setItem(CLAVE, version); } catch (e) {}
+      ver();
+    });
+    return {
+      datos: function (u) {
+        if (!u || !u.nombres || !u.nombres.length || !u.version) return;
+        nombres = u.nombres.slice(0, 3).map(function (n) { return String(n); });
+        version = String(u.version);
+        var n = nombres.length;
+        $('burbuja-titulo').textContent = n === 1
+          ? 'La \u00faltima persona que compr\u00f3 y activ\u00f3 su c\u00f3digo:'
+          : 'Las \u00faltimas ' + n + ' personas que compraron y activaron su c\u00f3digo:';
+        var ul = $('burbuja-nombres');
+        ul.textContent = '';
+        nombres.forEach(function (x) {
+          var li = document.createElement('li');
+          li.textContent = x;
+          ul.appendChild(li);
+        });
+        caja.hidden = false;
+        ver();
+      },
+      oso: function (visible) {
+        if (visible && vuelta === 'antes') vuelta = 'durante';
+        if (!visible && vuelta === 'durante') vuelta = 'despues';
+        osoVisible = visible;
+        ver();
+      }
+    };
+  })();
+
+  (function () {
+    var asoma = $('asoma'), plantilla = $('asoma-img');
+    if (!asoma || !plantilla || !plantilla.content || !('IntersectionObserver' in window)) return;
+    var lista = false, bajo = false, pie = false;
+    var tapa = function (id) { var x = $(id); return !!(x && !x.hidden); };
+    var ver = function () {
+      var v = lista && bajo && !pie && !tapa('bienvenida') && !tapa('instalar');
+      asoma.toggleAttribute('data-ver', v);
+      burbuja.oso(v);
+    };
+    /* Sólo entra con la imagen ya decodificada, como en la portada: si no,
+       deslizaría una caja vacía. */
+    var bajar = function () {
+      if (bajar.hecho) return;
+      bajar.hecho = true;
+      asoma.appendChild(plantilla.content.cloneNode(true));
+      var im = asoma.querySelector('img');
+      var listo = function () { lista = true; ver(); };
+      if (im.decode) im.decode().then(listo, function () {});
+      else im.addEventListener('load', listo);
+    };
+    var mirar = function () {
+      var b = (window.scrollY || window.pageYOffset || 0) > 280;
+      if (b === bajo) return;
+      bajo = b;
+      ver();
+    };
+    window.addEventListener('scroll', mirar, { passive: true });
+    var elPie = document.querySelector('.pie');
+    if (elPie) {
+      new IntersectionObserver(function (e) { pie = e[0].isIntersecting; ver(); }, { threshold: 0 }).observe(elPie);
+    }
+    /* La bienvenida y el aviso de instalar los muestra y esconde otro código:
+       se mira el atributo en vez de llamar desde allá. */
+    if ('MutationObserver' in window) {
+      var mo = new MutationObserver(ver);
+      ['bienvenida', 'instalar'].forEach(function (id) {
+        if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+      });
+    }
+    if (document.readyState === 'complete') bajar();
+    else window.addEventListener('load', bajar);
+    mirar();
+  })();
 
   // ── Notificaciones ───────────────────────────────────────────────────────
 
@@ -1924,15 +2040,19 @@
          que el servidor usa en el Top: lo que entró por el código más el
          ajuste, nunca menos de cero. */
       var ajuste = Number(yo && yo.ajuste) || 0;
-      var enElTop = Math.max(abordo + ajuste, 0);
+      /* Y los Héroes propios (2026-11-28): son parte del mismo número del
+         ranking. Un servidor de antes no los manda, y vale cero. */
+      var heroes = Number(yo && yo.heroes) || 0;
+      var enElTop = Math.max(heroes + abordo + ajuste, 0);
+      var puntos = '<b>' + enEspanol(enElTop) + '</b> ' + (enElTop === 1 ? 'punto' : 'puntos');
       conteo.hidden = false;
       var sumado = ajuste > 0
         ? ' <span class="tripu-pend">Y <b>' + enEspanol(ajuste) + '</b> '
           + 'm\u00e1s que carg\u00f3 el equipo: '
-          + 'en el Top 4 cuentas <b>' + enEspanol(enElTop) + '</b>.</span>'
+          + 'en el ranking sumas ' + puntos + '.</span>'
         : ajuste < 0
         ? ' <span class="tripu-pend">El equipo ajust\u00f3 tu cuenta: '
-          + 'en el Top 4 cuentas <b>' + enEspanol(enElTop) + '</b>.</span>'
+          + 'en el ranking sumas ' + puntos + '.</span>'
         : '';
       if (entraron === 0) {
         conteo.innerHTML = '<b>0</b> personas han entrado con tu c\u00f3digo todav\u00eda.' + sumado;
@@ -2375,6 +2495,73 @@
       });
   });
 
+  /* ── Otro Héroe (2026-11-28) ─────────────────────────────────────────────
+     El mismo pedido que «Activar», con el pase ya activo: el servidor suma el
+     código como otro Héroe —un punto más en el ranking— y deja el pase como
+     estaba. Contesta `codigo` (el del pase) y `extra` (el sumado); sin
+     `extra`, lo que se escribió era el código del pase.
+     ⚠️ CON EL BOTÓN APAGADO MIENTRAS VIAJA. Un segundo toque mandaba el mismo
+     código otra vez, y la segunda respuesta —«ya estaba sumado»— pisaba el
+     «¡Listo!» de la primera. */
+  al('form-otro-heroe', 'submit', function (e) {
+    e.preventDefault();
+    var campo = this.elements.codigo;
+    var aviso = $('otro-heroe-aviso');
+    var boton = this.querySelector('button[type="submit"]');
+    var c = (campo.value || '').trim();
+    campo.setAttribute('aria-invalid', 'false');
+    if (!c) {
+      aviso.textContent = 'Escribe el código del otro Héroe.';
+      campo.setAttribute('aria-invalid', 'true'); campo.focus(); return;
+    }
+    var yo = leer(K_YO, null);
+    if (!yo || !yo.token) { aviso.textContent = MOTIVOS.sin_token; return; }
+    var antes = Number(($('heroes-n').textContent || '').replace(',', '.')) || 0;
+    var sumado = function () {
+      campo.value = '';
+      try { campo.dispatchEvent(new Event('input')); } catch (eI) {}
+      aviso.textContent = '\u00a1Listo! Sumaste otro H\u00e9roe.';
+      arrancar();             // el número de Héroes y el ranking, de nuevo
+    };
+    aviso.textContent = 'Sumando\u2026';
+    if (boton) boton.disabled = true;
+    conTope(function (ms) { return alServidor({ action: 'activar', token: yo.token, codigo: c }, ms); }, TOPE_ESCRIBIR_MS)
+      .then(function (r) {
+        if (boton) boton.disabled = false;
+        if (r && r.ok) {
+          if (r.extra && !r.yaEstaba) { sumado(); return; }
+          campo.value = '';
+          try { campo.dispatchEvent(new Event('input')); } catch (eI2) {}
+          aviso.textContent = r.extra ? 'Ese c\u00f3digo ya estaba sumado a tu pase.'
+                                      : 'Ese es el c\u00f3digo de tu pase: ya cuenta.';
+          return;
+        }
+        var mot = (r && r.motivo) || '';
+        if (!NO_ES_EL_CODIGO[mot]) campo.setAttribute('aria-invalid', 'true');
+        /* `ya_activo` acá no es «tu pase ya está activo»: es que este pase no
+           puede sumar desde la app. Lo resuelve el equipo. */
+        aviso.textContent = mot === 'ya_activo'
+          ? 'No pudimos sumarlo a tu pase. Escr\u00edbenos por WhatsApp y lo revisamos.'
+          : (MOTIVOS[mot] || 'No pudimos sumarlo. Intenta de nuevo en un momento.');
+      })
+      .catch(function () {
+        /* Como en «Activar»: el pedido pudo haber llegado. Se mira el número
+           de Héroes antes de decir nada. */
+        if (boton) boton.disabled = false;
+        aviso.textContent = 'Est\u00e1 tardando m\u00e1s de lo normal. Verificando\u2026';
+        conTope(function (ms) { return alServidor({ action: 'estado', token: yo.token }, ms); }, TOPE_ESCRIBIR_MS)
+          .then(function (r2) {
+            if (r2 && r2.ok && r2.yo && typeof r2.yo.heroes === 'number' && r2.yo.heroes > antes) { sumado(); return; }
+            aviso.textContent = 'No pudimos confirmarlo. Espera un momento y vuelve a intentar '
+              + 'con el mismo c\u00f3digo: si ya qued\u00f3 sumado, te lo vamos a decir.';
+          })
+          .catch(function () {
+            aviso.textContent = 'No pudimos conectarnos. Tu c\u00f3digo sigue siendo v\u00e1lido: '
+              + 'vuelve a intentar con el mismo en un momento.';
+          });
+      });
+  });
+
   /* Quien ya adoptó y no recibió el código —el stand no siempre lo da— no
      tiene nada que escribir en «Activar». Le escribe al equipo, que busca su
      venta y le manda el código. Va el id del pase: con un teléfono compartido,
@@ -2436,6 +2623,7 @@
 
   guiarCodigo($('form-activar') && $('form-activar').elements.codigo, $('activar-guia'));
   guiarCodigo($('form-alta') && $('form-alta').elements.codigo, $('alta-guia'));
+  guiarCodigo($('form-otro-heroe') && $('form-otro-heroe').elements.codigo, $('otro-heroe-guia'));
 
   al('btn-quiero', 'click', function () {
     var perfil = leer(K_PERFIL, null);

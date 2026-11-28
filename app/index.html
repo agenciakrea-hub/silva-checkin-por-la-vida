@@ -664,6 +664,12 @@
   .activar-sin{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--paper-edge);
                font-size:.9rem;color:var(--ink);}
   .activar-sin + .activar-sin{margin-top:10px;padding-top:0;border-top:0;}
+  /* Otro Héroe (2026-11-28): sumar otro código al pase ya activo. */
+  .sumar-heroe{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--paper-edge);}
+  .sumar-heroe-cuenta{margin:0 0 6px;font:400 1rem/1.4 var(--sans);color:var(--navy);}
+  .sumar-heroe-cuenta b{font-weight:700;}
+  .sumar-heroe-txt{margin:0 0 12px;font-size:.92rem;color:var(--ink);}
+  .sumar-heroe-nota{margin:12px 0 0;font-size:.85rem;color:var(--ink-soft);}
   /* ⚠️ EL ÁREA TÁCTIL SE DA CON UN PSEUDO-ELEMENTO, NO CON `min-height` NI CON
      PADDING. Las dos formas obvias fallan, y fallan distinto:
 
@@ -1009,6 +1015,58 @@
     .rf-cta{padding:12px 14px;}
   }
   body[data-rutafija]{padding-bottom:calc(74px + env(safe-area-inset-bottom));}
+
+  /* ── El Héroe que se asoma y su burbuja (2026-11-28) ──────────────────────
+     Copia de la portada (ver allá el porqué de cada medida), con dos cambios:
+     se apoya sobre la barra de la ruta en vez de la barra de la campaña, y
+     queda debajo de ella, del aviso de instalar y de la bienvenida (z 39). */
+  .asoma{position:fixed;left:0;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:39;
+    width:clamp(4rem,min(26vw,21vh),9rem);pointer-events:none;transform-origin:0 100%;
+    transform:translateX(calc(-100% - 2rem));transition:transform .35s cubic-bezier(.5,0,.75,0);}
+  body[data-rutafija] .asoma{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
+  .asoma[data-ver]{transform:translateX(-46%) rotate(11deg);
+    transition:transform .6s cubic-bezier(.34,1.56,.64,1);}
+  .asoma img{width:100%;height:auto;transform-origin:50% 100%;
+    filter:drop-shadow(0 6px 10px rgba(8,50,70,.28));}
+  html:has(input:focus,textarea:focus,select:focus,:focus-visible:not(.burbuja *)) .asoma,
+  html:has(input:focus,textarea:focus,select:focus,:focus-visible:not(.burbuja *)) .burbuja{visibility:hidden;}
+  .burbuja{--oso:clamp(4rem,min(26vw,21vh),9rem);--piso:calc(1rem + env(safe-area-inset-bottom,0px));
+    position:fixed;z-index:39;left:calc(var(--oso) * .82);bottom:calc(var(--piso) + var(--oso) * 1.2);
+    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.7rem 2.7rem .75rem .9rem;
+    background:#fffdf8;color:var(--navy);border:1.5px solid var(--paper-edge);border-radius:16px;
+    box-shadow:0 5px 12px rgba(8,50,70,.2);font:400 .86rem/1.35 var(--sans);
+    transform-origin:0 100%;visibility:hidden;opacity:0;transform:scale(.6);
+    transition:opacity .2s linear,transform .2s ease-in,visibility 0s linear .2s;}
+  body[data-rutafija] .burbuja{--piso:calc(78px + env(safe-area-inset-bottom,0px));}
+  .burbuja[data-ver]{visibility:visible;opacity:1;transform:none;
+    transition:opacity .25s linear .35s,transform .45s cubic-bezier(.34,1.56,.64,1) .35s,visibility 0s linear .35s;}
+  .burbuja::before{content:"";position:absolute;left:-9px;bottom:14px;width:16px;height:16px;
+    background:inherit;border-left:1.5px solid var(--paper-edge);border-bottom:1.5px solid var(--paper-edge);
+    transform:rotate(45deg);}
+  .burbuja-titulo{margin:0 0 .3rem;font-weight:600;}
+  .burbuja-nombres{margin:0;padding:0;list-style:none;}
+  .burbuja-nombres li{font-weight:700;overflow-wrap:anywhere;}
+  .burbuja-gracias{margin:.35rem 0 0;font:700 1.05rem/1.2 var(--titulo);text-transform:uppercase;
+    letter-spacing:.03em;color:var(--orange-papel);}
+  .burbuja-cerrar{position:absolute;top:.15rem;right:.15rem;width:44px;height:44px;display:grid;
+    place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--navy);cursor:pointer;}
+  .burbuja-cerrar svg{width:22px;height:22px;}
+  @media (hover:hover){.burbuja-cerrar:hover{background:rgba(14,42,92,.08);}}
+  /* ⚠️ CON LA PANTALLA BAJA NO SALE: con un teléfono acostado (375 px de alto)
+     la burbuja subía hasta meterse bajo la cabecera pegada arriba, cruz
+     incluida, y tapaba casi dos tercios de lo que queda entre las dos barras.
+     El oso sí sale; la burbuja vuelve a verse al poner el teléfono derecho. */
+  @media (max-height:30rem){.burbuja{display:none;}}
+  @media (prefers-reduced-motion:no-preference){
+    @keyframes saluda{0%,100%{transform:none;}35%{transform:rotate(-7deg);}70%{transform:rotate(3deg);}}
+    .asoma[data-ver] img{animation:saluda .6s cubic-bezier(.2,.8,.2,1) .5s both;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .asoma,.asoma[data-ver]{transform:translateX(-46%) rotate(11deg);transition:opacity .2s linear;}
+    .asoma{opacity:0;}
+    .asoma[data-ver]{opacity:1;}
+    .burbuja,.burbuja[data-ver]{transform:none;}
+  }
   @media (prefers-reduced-motion:reduce){.rf-lleno{transition:none;}}
 
   /* ── Guardar en el teléfono: barra fija abajo ──────────────────────────
@@ -1309,6 +1367,28 @@
       </div>
       <p class="activar-listo" id="activar-listo" hidden>Este es el pase que vino
         con tu Héroe de Rescate. <b>El tuyo, con tu nombre, está arriba.</b></p>
+      <!-- ⚠️ OTRO HÉROE (2026-11-28). Krea: «si alguien compró 3 osos es como
+           compartir 3 veces». Cada código con producto que la persona activa
+           acá es un punto en el ranking; el pase sigue siendo el del primero.
+           Sólo con el pase activo, un código suyo y un servidor que manda
+           `heroes`: a quien activó el equipo a mano el servidor le contesta
+           `ya_activo` (su compra ya está en `datos.js`). El primer pintado lo
+           repite el script de abajo, que lee `heroes` de `cxv.perfil`. -->
+      <div class="sumar-heroe" id="sumar-heroe" hidden>
+        <p class="sumar-heroe-cuenta">Héroes adoptados: <b id="heroes-n">—</b></p>
+        <p class="sumar-heroe-txt">¿Compraste más de un Héroe? Activa cada código y
+          suma puntos en el ranking.</p>
+        <form class="activar-fila" id="form-otro-heroe" novalidate>
+          <input name="codigo" type="text" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" aria-label="El código de otro Héroe que adoptaste"
+                 placeholder="ONCO-4K7M" maxlength="20" aria-describedby="otro-heroe-guia">
+          <button class="btn btn-2" type="submit">Sumar</button>
+        </form>
+        <p class="guia-codigo" id="otro-heroe-guia" aria-live="polite">Así se ve: ONCO-4K7M. Puedes escribir solo los cuatro últimos.</p>
+        <p class="aviso" id="otro-heroe-aviso" role="alert"></p>
+        <p class="sumar-heroe-nota">Si el Héroe es para otra persona, deja que lo active
+          en su propio teléfono: así tiene su pase.</p>
+      </div>
     </section>
 
     <!-- ── A dónde fue tu dinero ───────────────────────────────────────────
@@ -1374,6 +1454,10 @@
           d.getElementById('activar-listo').hidden = !activo;
           d.getElementById('t-activar').textContent = activo ? 'Tu Boarding Pass de papel'
                                                              : 'Activa tu Boarding Pass';
+          /* Otro Héroe: con la misma condición que `pintarActivacion`. */
+          var conHeroes = activo && !!perfil.codigo && typeof perfil.heroes === 'number';
+          d.getElementById('sumar-heroe').hidden = !conHeroes;
+          if (conHeroes) d.getElementById('heroes-n').textContent = String(perfil.heroes);
           var aporte = d.querySelector('.aporte');
           if (aporte) aporte.hidden = !activo;
         } else {
@@ -1555,8 +1639,10 @@
            promete, y quien lo lee entiende solo que hay más abajo. La escala se
            sugiere con la estructura, no con un botón de «ver más». -->
       <h2 id="t-rank">Top 4 oncoaliados</h2>
-      <p class="rank-bajada">Personas que trajeron a otras, y esas otras
-        adoptaron su Héroe de Rescate.</p>
+      <!-- Desde el 2026-11-28 el ranking es en puntos: los Héroes propios
+           suman igual que la gente que uno trae. -->
+      <p class="rank-bajada" id="rank-bajada">Cada Héroe que activas y cada persona que entra
+        con tu código y activa el suyo suma 1 punto.</p>
       <ol class="rank-lista" id="rank-lista"></ol>
       <!-- ⚠️ LA TARJETA DE QUIEN MIRA, SEPARADA DEL PODIO POR UN CORTE. Estaba
            como un párrafo más al pie de la lista y se leía como una nota. Acá
@@ -1686,6 +1772,26 @@
       Hay una versión nueva. <button type="button" id="btn-recargar">Actualizar</button>
     </p>
   </main>
+
+  <!-- El Héroe que se asoma y su burbuja (2026-11-28): los mismos de la
+       portada. El oso es decorado; la burbuja va aparte porque su cruz es un
+       botón. La imagen se baja después de la carga. -->
+  <div class="asoma" id="asoma" aria-hidden="true"></div>
+  <template id="asoma-img">
+    <picture>
+      <source srcset="../img/oso-asoma-160.avif 160w, ../img/oso-asoma-320.avif 320w" sizes="(min-width:35rem) 9rem, 26vw" type="image/avif">
+      <img src="../img/oso-asoma-160.webp" srcset="../img/oso-asoma-160.webp 160w, ../img/oso-asoma-320.webp 320w"
+           sizes="(min-width:35rem) 9rem, 26vw" width="160" height="334" alt="" decoding="async">
+    </picture>
+  </template>
+  <aside class="burbuja" id="burbuja" aria-label="Últimas personas que activaron su código" hidden>
+    <p class="burbuja-titulo" id="burbuja-titulo">Las últimas 3 personas que compraron y activaron su código:</p>
+    <ul class="burbuja-nombres" id="burbuja-nombres"></ul>
+    <p class="burbuja-gracias">¡Gracias!</p>
+    <button class="burbuja-cerrar" type="button" id="burbuja-cerrar" aria-label="Cerrar el mensaje">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </aside>
 
   <!-- ⚠️ EL AVANCE, SIEMPRE A LA VISTA. La app ya mostraba «Ya somos 44» y la
        tienda, pero **dentro** de secciones: había que bajar a buscarlas. Esta

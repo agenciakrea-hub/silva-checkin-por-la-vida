@@ -383,7 +383,48 @@
      teléfono queda poco alto y el oso caía encima del formulario. Y con foco de
      teclado en cualquier cosa: un enlace o un botón enfocado con el teclado
      quedaba medio debajo del oso. */
-  html:has(input:focus,textarea:focus,select:focus,:focus-visible) .asoma{visibility:hidden;}
+  /* ⚠️ SALVO EL FOCO EN LA BURBUJA (2026-11-28): su cruz es un botón, y con
+     el teclado sobre ella el oso desaparecía y la burbuja quedaba hablando
+     sola. */
+  html:has(input:focus,textarea:focus,select:focus,:focus-visible:not(.burbuja *)) .asoma,
+  html:has(input:focus,textarea:focus,select:focus,:focus-visible:not(.burbuja *)) .burbuja{visibility:hidden;}
+
+  /* La burbuja del oso (2026-11-28): ver «La burbuja del oso» en el script.
+     Al lado de la cabeza y no encima: arranca donde termina la cara —el oso
+     asoma el 54 % de su ancho, y girado 11° la cabeza se corre un 28 % más— y
+     su punta baja hasta la altura del cuello. Las medidas salen del mismo
+     ancho que el oso, así que lo acompaña en cualquier pantalla. Encima del
+     contenido y debajo de la cabecera y la barra, como él. */
+  .burbuja{--oso:clamp(4rem,min(26vw,21vh),9rem);position:fixed;z-index:29;
+    left:calc(var(--oso) * .82);
+    bottom:calc(5.25rem + env(safe-area-inset-bottom,0px) + var(--oso) * 1.2);
+    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.7rem 2.7rem .75rem .9rem;
+    background:#fffdf8;color:var(--navy);border:1.5px solid var(--paper-edge);border-radius:16px;
+    box-shadow:0 5px 12px rgba(8,50,70,.2);font:400 .86rem/1.35 var(--sans);
+    transform-origin:0 100%;visibility:hidden;opacity:0;transform:scale(.6);
+    transition:opacity .2s linear,transform .2s ease-in,visibility 0s linear .2s;}
+  /* Entra cuando el oso ya llegó: el oso tarda .6 s en deslizarse. */
+  .burbuja[data-ver]{visibility:visible;opacity:1;transform:none;
+    transition:opacity .25s linear .35s,transform .45s cubic-bezier(.34,1.56,.64,1) .35s,visibility 0s linear .35s;}
+  /* La punta: un cuadrado girado con dos bordes, que mira al oso. */
+  .burbuja::before{content:"";position:absolute;left:-9px;bottom:14px;width:16px;height:16px;
+    background:inherit;border-left:1.5px solid var(--paper-edge);border-bottom:1.5px solid var(--paper-edge);
+    transform:rotate(45deg);}
+  .burbuja-titulo{margin:0 0 .3rem;font-weight:600;}
+  .burbuja-nombres{margin:0;padding:0;list-style:none;}
+  .burbuja-nombres li{font-weight:700;overflow-wrap:anywhere;}
+  .burbuja-gracias{margin:.35rem 0 0;font:700 1.05rem/1.2 var(--titulo);text-transform:uppercase;
+    letter-spacing:.03em;color:var(--orange-papel);}
+  /* La cruz: 44 px de toque en la esquina, que el relleno derecho deja libre. */
+  .burbuja-cerrar{position:absolute;top:.15rem;right:.15rem;width:44px;height:44px;display:grid;
+    place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--navy);cursor:pointer;}
+  .burbuja-cerrar svg{width:22px;height:22px;}
+  @media (hover:hover){.burbuja-cerrar:hover{background:rgba(14,42,92,.08);}}
+  /* ⚠️ CON LA PANTALLA BAJA NO SALE: con un teléfono acostado (375 px de alto)
+     la burbuja subía hasta meterse bajo la cabecera pegada arriba, cruz
+     incluida, y tapaba casi dos tercios de lo que queda entre las dos barras.
+     El oso sí sale; la burbuja vuelve a verse al poner el teléfono derecho. */
+  @media (max-height:30rem){.burbuja{display:none;}}
 
   .cupon{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1rem;align-items:start;
          padding:1.4rem 0;border-top:1.5px dashed var(--paper-edge);}
@@ -507,19 +548,23 @@
   .participan-ventana{max-width:72rem;margin:0 auto;overflow:hidden;}
   .participan-cinta{display:flex;justify-content:center;}
   .participan-lista{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-    gap:1.4rem clamp(2.4rem,7vw,4.5rem);margin:0;padding:0 var(--gutter);list-style:none;}
+    gap:1.4rem clamp(2.4rem,7vw,4rem);margin:0;padding:0 var(--gutter);list-style:none;}
   .participan-lista li{flex:none;}
   /* Alto por logo, no uno solo: a la misma altura, los apaisados (Comic Con,
      Helitec) se ven el doble que los altos (Sports Club, Aerocentro). Cada uno
      va a 60 px × proporción^-0,4, que los empareja a ojo. */
   .participan-lista img{height:var(--h);width:auto;max-width:none;}
   .p-vaac{--h:3.4rem;} .p-comic{--h:2.75rem;} .p-sports{--h:4.05rem;} .p-helitec{--h:2.8rem;} .p-aero{--h:3.95rem;}
+  /* Los dos del 2026-11-28 son casi cuatro veces más anchos que altos: a la
+     altura de los otros se veían el doble de grandes. La CCI no baja de 2,4 rem
+     porque su texto va en dos líneas. */
+  .p-cci{--h:2.4rem;} .p-boxxy{--h:2.2rem;}
   .participan[data-corre] .participan-ventana{
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
             mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);}
   .participan[data-corre] .participan-cinta{width:max-content;justify-content:flex-start;
     animation:desfile var(--vuelta,30s) linear infinite;}
-  .participan[data-corre] .participan-lista{flex-wrap:nowrap;padding:0 calc(clamp(2.4rem,7vw,4.5rem) / 2);}
+  .participan[data-corre] .participan-lista{flex-wrap:nowrap;padding:0 calc(clamp(2.4rem,7vw,4rem) / 2);}
   @keyframes desfile{to{transform:translateX(-50%);}}
   .participan[data-pausa] .participan-cinta,.participan[data-fuera] .participan-cinta{animation-play-state:paused;}
   @media (hover:hover){.participan-ventana:hover .participan-cinta{animation-play-state:paused;}}
@@ -907,6 +952,7 @@
     .asoma,.asoma[data-ver]{transform:translateX(-46%) rotate(11deg);transition:opacity .2s linear;}
     .asoma{opacity:0;}
     .asoma[data-ver]{opacity:1;}
+    .burbuja,.burbuja[data-ver]{transform:none;}
   }
   /* ⚠️ CON EL TELÉFONO EN MODO OSCURO, LA PÁGINA SIGUE CLARA (2026-10-23).
      `light dark` en `:root` no es un modo oscuro: es lo único que respetan
@@ -1361,6 +1407,16 @@
             <img src="img/participantes/aerocentro-80.webp" srcset="img/participantes/aerocentro-80.webp 1x, img/participantes/aerocentro-160.webp 2x"
                  width="70" height="80" loading="lazy" decoding="async" alt="Aerocentro">
           </picture></li>
+          <li class="p-cci"><picture>
+            <source srcset="img/participantes/cci-80.avif 1x, img/participantes/cci-160.avif 2x" type="image/avif">
+            <img src="img/participantes/cci-80.webp" srcset="img/participantes/cci-80.webp 1x, img/participantes/cci-160.webp 2x"
+                 width="317" height="80" loading="lazy" decoding="async" alt="Cámara de Comercio e Industria Venezolano-Francesa">
+          </picture></li>
+          <li class="p-boxxy"><picture>
+            <source srcset="img/participantes/boxxy-80.avif 1x, img/participantes/boxxy-160.avif 2x" type="image/avif">
+            <img src="img/participantes/boxxy-80.webp" srcset="img/participantes/boxxy-80.webp 1x, img/participantes/boxxy-160.webp 2x"
+                 width="302" height="80" loading="lazy" decoding="async" alt="Boxxy">
+          </picture></li>
         </ul>
       </div>
     </div>
@@ -1692,6 +1748,18 @@
          sizes="(min-width:35rem) 9rem, 26vw" width="160" height="334" alt="" decoding="async">
   </picture>
 </template>
+<!-- La burbuja del oso (2026-11-28). Aparte del oso y no adentro: el oso es
+     decorado (`aria-hidden`) y la cruz tiene que ser un botón que se pueda
+     usar con el teclado. La arma el script con lo que manda el servidor; sin
+     JS, o sin activaciones, no aparece. -->
+<aside class="burbuja" id="burbuja" aria-label="Últimas personas que activaron su código" hidden>
+  <p class="burbuja-titulo" id="burbuja-titulo">Las últimas 3 personas que compraron y activaron su código:</p>
+  <ul class="burbuja-nombres" id="burbuja-nombres"></ul>
+  <p class="burbuja-gracias">¡Gracias!</p>
+  <button class="burbuja-cerrar" type="button" id="burbuja-cerrar" aria-label="Cerrar el mensaje">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</aside>
 
 <aside class="barra" id="barra" aria-label="Avance de la campaña" hidden>
   <div class="barra-datos">
@@ -1935,6 +2003,61 @@ document.addEventListener('DOMContentLoaded', function () {
   pintarCifras(aMano, metaDeDatos);
   ponEnRotulosInicial();          // el respaldo del rótulo, del mismo molde
 
+  /* ── La burbuja del oso (2026-11-28) ───────────────────────────────────
+     Krea: las últimas 3 personas que compraron y activaron su código, y un
+     «¡Gracias!»; cuando alguien más activa, entra adelante y sale la más vieja
+     (eso lo hace el servidor). Acompaña sólo la PRIMERA aparición del oso en
+     la visita: cuando el oso se guarda por primera vez, no vuelve. La cruz
+     cierra la burbuja y deja al oso, y guarda la `version` que se cerró: la
+     burbuja vuelve sólo cuando hay nombres nuevos (decisión del 2026-11-28).
+     Misma clave en la app: cerrada acá, cerrada allá.
+     Los nombres van con `textContent`: los escribió cada persona en el
+     formulario. */
+  var burbuja = (function () {
+    var caja = document.getElementById('burbuja');
+    var nada = { datos: function () {}, oso: function () {} };
+    if (!caja) return nada;
+    var CLAVE = 'cxv.burbuja';
+    var nombres = [], version = '', osoVisible = false, vuelta = 'antes', cerrada = '';
+    try { cerrada = localStorage.getItem(CLAVE) || ''; } catch (e) {}
+    var ver = function () {
+      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada
+                                       && osoVisible && vuelta === 'durante');
+    };
+    document.getElementById('burbuja-cerrar').addEventListener('click', function () {
+      cerrada = version;
+      try { localStorage.setItem(CLAVE, version); } catch (e) {}
+      ver();
+    });
+    return {
+      datos: function (u) {
+        if (!u || !u.nombres || !u.nombres.length || !u.version) return;
+        nombres = u.nombres.slice(0, 3).map(function (n) { return String(n); });
+        version = String(u.version);
+        var n = nombres.length;
+        document.getElementById('burbuja-titulo').textContent = n === 1
+          ? 'La última persona que compró y activó su código:'
+          : 'Las últimas ' + n + ' personas que compraron y activaron su código:';
+        var ul = document.getElementById('burbuja-nombres');
+        ul.textContent = '';
+        nombres.forEach(function (x) {
+          var li = document.createElement('li');
+          li.textContent = x;
+          ul.appendChild(li);
+        });
+        caja.hidden = false;
+        ver();
+      },
+      /* Lo llama el oso cada vez que entra o se guarda. */
+      oso: function (visible) {
+        if (visible && vuelta === 'antes') vuelta = 'durante';
+        if (!visible && vuelta === 'durante') vuelta = 'despues';
+        osoVisible = visible;
+        ver();
+      }
+    };
+  })();
+
   /* ── Y si el Sheet dice otra cosa, el Sheet manda ──────────────────────
      Para que el jefe corrija el avance cambiando una celda, sin tocar el repo
      ni esperar a que GitHub Pages publique. La portada ya está pintada con
@@ -1996,12 +2119,14 @@ document.addEventListener('DOMContentLoaded', function () {
       var g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
       if (g && g.t) {
         usar(g.a, g.m, g.o, g.c, g.v, g.p);
+        if (g.u) burbuja.datos(g.u);
         if (g.c !== false && g.r) { pon('ruta', String(g.r)); ponEnRotulos(String(g.r)); }
         if (g.c !== false) ponActualizado(g.f);
         /* ⚠️ SIN `p`, SE VUELVE A PEDIR YA. Una caché de la `v63` no trae
            `avance`: pintada sola durante diez minutos, mostraba el congreso más
            los códigos y se olvidaba de las ventas sin código. */
-        if ((Date.now() - g.t) < VIDA && g.p) return;
+        /* Y sin `u` (la burbuja, desde el 2026-11-28), lo mismo. */
+        if ((Date.now() - g.t) < VIDA && g.p && g.u !== undefined) return;
       }
     } catch (e) {}
 
@@ -2016,8 +2141,9 @@ document.addEventListener('DOMContentLoaded', function () {
         try { localStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), a: r.vuelo.adoptados,
               m: r.vuelo.meta, r: r.vuelo.ruta, o: r.ososActivados,
               c: r.vuelo.esCampania, f: r.actualizado || '', v: r.vendidos || null,
-              p: r.avance || null })); } catch (e) {}
+              p: r.avance || null, u: r.ultimosActivados || null })); } catch (e) {}
         usar(r.vuelo.adoptados, r.vuelo.meta, r.ososActivados, r.vuelo.esCampania, r.vendidos, r.avance);
+        burbuja.datos(r.ultimosActivados);
         if (r.vuelo.esCampania !== false) ponActualizado(r.actualizado);
         /* ⚠️ SÓLO SI ES LA RUTA DE LA CAMPAÑA. La portada pide `estado` sin
            token, así que hoy el servidor siempre le contesta la predeterminada
@@ -2171,7 +2297,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (asoma && asomaImg && asomaImg.content && osoHero) {
       var osoFuera = false, pieALaVista = false, formALaVista = false, asomaLista = false;
       var verAsoma = function () {
-        asoma.toggleAttribute('data-ver', asomaLista && osoFuera && !pieALaVista && !formALaVista);
+        var ver = asomaLista && osoFuera && !pieALaVista && !formALaVista;
+        asoma.toggleAttribute('data-ver', ver);
+        burbuja.oso(ver);
       };
       // Sólo entra con la imagen ya decodificada: si no, deslizaría una caja
       // vacía y el oso aparecería de golpe, quieto, al terminar de bajar.

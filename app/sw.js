@@ -19,7 +19,7 @@
  */
 'use strict';
 
-const VERSION = 'v77';
+const VERSION = 'v78';
 const CACHE   = 'checkin-app-' + VERSION;
 
 /* Lo que hace falta para que la pantalla se dibuje entera sin red. Las cifras
