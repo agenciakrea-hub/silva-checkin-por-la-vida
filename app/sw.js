@@ -19,7 +19,7 @@
  */
 'use strict';
 
-const VERSION = 'v78';
+const VERSION = 'v79';
 const CACHE   = 'checkin-app-' + VERSION;
 
 /* Lo que hace falta para que la pantalla se dibuje entera sin red. Las cifras
@@ -199,10 +199,17 @@ self.addEventListener('push', event => {
       titulo: 'Un Check-in por la Vida',
       texto: 'Hay novedades de la ruta que ayudaste a financiar.'
     };
-    let aviso = POR_DEFECTO, estado = '', vuelo = '';
+    let aviso = POR_DEFECTO, estado = '', vuelo = '', personal = '';
     try {
       const yo = await leerBD('yo');
       if (yo && yo.api) {
+        /* El `endpoint` de este teléfono (2026-11-28): el servidor marca por
+           teléfono qué aviso personal ya mostró. Sin él, con dos teléfonos de
+           la misma persona, el primero se lo llevaba y el segundo mostraba el
+           de la ruta. */
+        let endpoint = '';
+        try { const sub = await self.registration.pushManager.getSubscription(); endpoint = sub ? sub.endpoint : ''; }
+        catch (e) { /* sin suscripción a mano: el servidor usa el token */ }
         /* ⚠️ CON TOPE DE TIEMPO. El navegador le da a un worker despertado unos
            pocos segundos; si el `fetch` no vuelve, la promesa queda colgada y
            el aviso no se muestra nunca. Apps Script en frío tarda más que eso,
@@ -211,7 +218,7 @@ self.addEventListener('push', event => {
         const corte = new Promise(r => setTimeout(() => r(null), 8000));
         const pedido = fetch(yo.api, {
           method: 'POST',
-          body: JSON.stringify({ action: 'avisos', token: yo.token || '' })
+          body: JSON.stringify({ action: 'avisos', token: yo.token || '', endpoint })
         }).then(r => r.text()).then(t => { try { return JSON.parse(t); } catch (e) { return null; } })
           .catch(() => null);
         const r = await Promise.race([pedido, corte]);
@@ -222,6 +229,7 @@ self.addEventListener('push', event => {
              cosas: no pisar el aviso de otra ruta y no callar el de la segunda
              por haber visto la primera. */
           vuelo = r.vuelo || '';
+          personal = r.personal || '';
         }
       }
     } catch (e) {}
@@ -244,6 +252,20 @@ self.addEventListener('push', event => {
        el mismo `tag` reemplaza a la anterior, y si la persona ya la había
        cerrado, aparece sin volver a sonar ni vibrar. La marca vieja —una sola
        clave— se ignora: a lo sumo suena una vez más. */
+    /* ⚠️ EL AVISO PERSONAL TIENE SU PROPIO `tag` (2026-11-28): con el de la
+       ruta, «¡Ya apareces en nuestra web!» reemplazaba en el teléfono al
+       «tu ruta está en el aire», o al revés. Y no pasa por la marca de «ya lo
+       vi» de la ruta: el servidor ya lo da una sola vez por teléfono. El de la
+       web abre la portada, donde está su nombre; el del ranking, la app. */
+    if (personal) {
+      return self.registration.showNotification(aviso.titulo, {
+        body: aviso.texto,
+        icon: '../img/icon-192.png',
+        badge: '../img/icon-192.png',
+        tag: 'cxv-personal-' + personal,
+        data: { url: personal === 'web' ? '../' : './' }
+      });
+    }
     const visto = await leerBD('visto');
     const vistas = (visto && visto.porRuta && typeof visto.porRuta === 'object') ? visto.porRuta : {};
     const ruta = vuelo || '-';
@@ -276,7 +298,14 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const destino = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil((async () => {
+    /* El aviso «apareces en la web» lleva a la portada, que es donde está el
+       nombre (2026-11-28). */
+    if (destino === '../') {
+      if (self.clients.openWindow) return self.clients.openWindow(new URL('../', self.registration.scope).href);
+      return;
+    }
     const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     /* Si la app ya está abierta se la trae al frente en vez de abrir otra: dos
        pestañas de la misma app es lo que pasa si no se mira. */

@@ -140,7 +140,7 @@
        apagan las transiciones y el scroll suave que quedaban sueltos. */
     html{scroll-behavior:auto;}
     .cab,.cab-marca,.btn,.barra,.pista-avance,.barra-avance,
-    .faq-cuerpo,.cupon-foto img,.hero-silva img,.activar-flecha,.pie-subir{transition:none!important;animation:none!important;}
+    .faq-cuerpo,.cupon-foto img,.hero-silva img,.activar-flecha,.pie-subir,.indice a::before{transition:none!important;animation:none!important;}
   }
   .cab-btn{display:inline-flex;align-items:center;gap:.4rem;font:600 .82rem/1 var(--sans);
            text-decoration:none;padding:.6rem .9rem;border-radius:999px;min-height:44px;}
@@ -176,7 +176,8 @@
      resuelve la app con `.volver-donde` y por eso ella sí daba 100. */
   .cab-app i{font-style:normal;font-weight:400;}
   @media (hover:hover){.cab-app:hover{background:var(--orange);color:var(--tinta-boton);}}
-  .cab-wa{background:var(--navy);color:var(--paper);}
+  /* Sin botón de WhatsApp desde el 2026-11-28 (Krea: «no hace falta ya, porque
+     lo tiene el flotante o el hero»). */
   /* ── Qué botón conserva su palabra al angostar ──────────────────────────
      Con tres botones ya no entran las tres palabras, y el orden en que se
      caen NO es arbitrario: se cae primero la menos necesaria.
@@ -202,8 +203,6 @@
     .cab-compartir{padding:.6rem;width:44px;justify-content:center;}
   }
   @media (max-width:430px){
-    .cab-wa span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-    .cab-wa{padding:.6rem;width:44px;justify-content:center;}
   }
 
   .hero{position:relative;padding:.5rem var(--gutter) 2.5rem;display:flex;flex-direction:column;
@@ -398,7 +397,7 @@
   .burbuja{--oso:clamp(4rem,min(26vw,21vh),9rem);position:fixed;z-index:29;
     left:calc(var(--oso) * .82);
     bottom:calc(5.25rem + env(safe-area-inset-bottom,0px) + var(--oso) * 1.2);
-    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.7rem 2.7rem .75rem .9rem;
+    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.5rem .7rem .55rem .75rem;
     background:#fffdf8;color:var(--navy);border:1.5px solid var(--paper-edge);border-radius:16px;
     box-shadow:0 5px 12px rgba(8,50,70,.2);font:400 .86rem/1.35 var(--sans);
     transform-origin:0 100%;visibility:hidden;opacity:0;transform:scale(.6);
@@ -410,15 +409,39 @@
   .burbuja::before{content:"";position:absolute;left:-9px;bottom:14px;width:16px;height:16px;
     background:inherit;border-left:1.5px solid var(--paper-edge);border-bottom:1.5px solid var(--paper-edge);
     transform:rotate(45deg);}
-  .burbuja-titulo{margin:0 0 .3rem;font-weight:600;}
+  /* Compacta (Krea, 2026-11-28: «ocupa espacio innecesario»): la cruz ya no
+     reserva una columna a la derecha de toda la burbuja, sólo del título. */
+  .burbuja-titulo{margin:0 0 .2rem;padding-right:1.75rem;font-weight:600;font-size:.8rem;line-height:1.25;}
   .burbuja-nombres{margin:0;padding:0;list-style:none;}
-  .burbuja-nombres li{font-weight:700;overflow-wrap:anywhere;}
-  .burbuja-gracias{margin:.35rem 0 0;font:700 1.05rem/1.2 var(--titulo);text-transform:uppercase;
+  .burbuja-nombres li{font-weight:700;line-height:1.3;overflow-wrap:anywhere;}
+  .burbuja-gracias{margin:.2rem 0 0;font:700 .95rem/1.15 var(--titulo);text-transform:uppercase;
     letter-spacing:.03em;color:var(--orange-papel);}
-  /* La cruz: 44 px de toque en la esquina, que el relleno derecho deja libre. */
-  .burbuja-cerrar{position:absolute;top:.15rem;right:.15rem;width:44px;height:44px;display:grid;
+  /* La cruz: 44 px de toque en la esquina, a la altura del título. */
+  .burbuja-cerrar{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;
     place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--navy);cursor:pointer;}
-  .burbuja-cerrar svg{width:22px;height:22px;}
+  .burbuja-cerrar svg{width:20px;height:20px;}
+
+  /* El índice de puntitos: ver su comentario en el HTML. A la derecha y al
+     medio, por encima del contenido y debajo de la cabecera (30). El punto se
+     ve de 8 px y se toca en 28 × 26; el actual, naranja y más grande. El
+     nombre de la sección aparece al pasar el puntero o con el foco. Con la
+     pantalla baja (un teléfono acostado) no entra entre las dos barras, y no
+     sale. */
+  .indice{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:28;}
+  .indice ol{margin:0;padding:0;list-style:none;}
+  /* Sin posición absoluta para el rótulo: el `body` recorta con
+     `overflow-x:clip`. El enlace crece hacia la izquierda con el rótulo
+     adentro (fila invertida: el punto queda siempre pegado a la derecha). */
+  .indice a{display:flex;flex-direction:row-reverse;align-items:center;height:26px;text-decoration:none;}
+  .indice a::before{content:"";flex:none;width:8px;height:8px;margin:0 7px 0 11px;border-radius:999px;
+    background:rgba(14,42,92,.32);box-shadow:0 0 0 2px rgba(255,253,248,.9);
+    transition:transform .2s var(--ease),background-color .2s var(--ease);}
+  .indice a[aria-current]::before{background:var(--orange);transform:scale(1.5);}
+  .indice-nombre{display:none;padding:.35rem .65rem;border-radius:999px;background:var(--navy);
+    color:var(--paper);white-space:nowrap;font:600 .78rem/1 var(--sans);}
+  @media (hover:hover){.indice a:hover .indice-nombre{display:block;}}
+  .indice a:focus-visible .indice-nombre{display:block;}
+  @media (max-height:30rem){.indice{display:none;}}
   @media (hover:hover){.burbuja-cerrar:hover{background:rgba(14,42,92,.08);}}
   /* ⚠️ CON LA PANTALLA BAJA NO SALE: con un teléfono acostado (375 px de alto)
      la burbuja subía hasta meterse bajo la cabecera pegada arriba, cruz
@@ -911,12 +934,19 @@
 
   .pie{background:var(--navy-deep);color:#d3dcee;font-size:.98rem;font-weight:400;}
   .pie .bloque{padding-top:2.5rem;padding-bottom:2.5rem;position:relative;}
-  /* La flecha para subir: arriba a la derecha del pie, a la altura del logo,
-     con la misma pinta que los círculos de las redes. */
-  .pie-subir{position:absolute;top:2.5rem;right:var(--gutter);width:48px;height:48px;border-radius:999px;
-    display:grid;place-items:center;color:#d6ddec;border:1.5px solid rgba(246,241,231,.35);
-    transition:border-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease);}
-  @media (hover:hover){.pie-subir:hover{border-color:#d6ddec;transform:translateY(-2px);}}
+  /* La flecha para subir, arriba a la derecha del pie. Más grande y con la
+     palabra desde el 2026-11-28 (Krea: «debería ser más grande e indicar subir
+     al inicio»): era un círculo de 48 px con una flecha de 20, igual a los de
+     las redes, y no se leía como «volver arriba». */
+  .pie-subir{position:absolute;top:2.2rem;right:var(--gutter);display:inline-flex;align-items:center;gap:.5rem;
+    min-height:56px;padding:0 1.15rem 0 .95rem;border-radius:999px;color:var(--navy-deep);background:var(--paper);
+    font:700 .95rem/1 var(--sans);text-decoration:none;
+    transition:background-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease);}
+  /* `.pie .pie-subir` y no `.pie-subir`: `.pie a` le ponía el gris claro de
+     los enlaces del pie, sobre el papel (contraste 1,2; Lighthouse). */
+  .pie .pie-subir{color:var(--navy-deep);}
+  .pie-subir svg{width:26px;height:26px;flex:none;}
+  @media (hover:hover){.pie-subir:hover{background:#fff;transform:translateY(-2px);}}
   .pie-marca img{height:3.8rem;width:auto;margin-bottom:1.6rem;}
   .pie-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1.8rem;}
   .pie h3{font-family:var(--sans);font-size:.78rem;font-weight:700;letter-spacing:.1em;
@@ -1048,10 +1078,6 @@
     </svg>
     <span>Compartir</span>
   </button>
-  <a class="cab-btn cab-wa" data-wa="general" href="https://wa.me/584241466595" target="_blank" rel="noopener">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm5.5 14c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2 0 .4-.1.5l-.3.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.7 1.1 2 1.2.2.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.6-.1 1.1z"/></svg>
-    <span>Adopta un héroe</span>
-  </a>
   <a class="cab-btn cab-app" href="app/">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.6h3"/>
@@ -1246,6 +1272,79 @@
           </div>
         </div>
       </div>
+      <!-- «Accede a tu Boarding Pass» vive en su sección desde el 2026-11-28
+           (Krea: «debería ir dentro de tu boarding pass solidario»). Estaba en
+           «Compartir también es hacer check-in». -->
+      <div class="qr-caja">
+        <!-- `onsubmit="return false"` es el cinturón: aunque el script no
+             llegue a engancharse, el navegador no manda los datos por la
+             dirección. -->
+        <form class="activar" id="form-pase" novalidate onsubmit="return false">
+          <h3 class="activar-titulo">Accede a tu Boarding Pass</h3>
+          <!-- ⚠️ EL TÍTULO DICE «ACCEDE» Y NO «ACTIVA», y la bajada cuenta las
+               TRES puertas. Decía sólo «activa», que es una de las tres, y las
+               otras dos quedaban escondidas: quien venía con el código de un
+               amigo, o quien todavía no compró nada, no sabía que este mismo
+               formulario era también para él. -->
+          <p class="activar-intro">Completa tus datos y entras: ahí ves la ruta que estás
+            financiando, encargas lo que quieras e invitas a otros.</p>
+          <p class="activar-vuelve" id="activar-vuelve" hidden>
+            ¿Ya te registraste? <a href="app/">Abre tu Boarding Pass</a>.
+          </p>
+          <!-- ⚠️ PLEGADO (Krea, 2026-11-23: «el que no tiene no debería ver todo
+               el formulario»). A la vista quedan el título, la bajada y el
+               botón; las tres puertas y los campos aparecen al tocarlo. Es un
+               `<details>` y no un botón con script: se abre sin JS y el lector
+               de pantalla anuncia solo si está abierto o cerrado. El script lo
+               abre cuando se llega con `#form-pase` («Activa tu Boarding Pass»,
+               en el hero) o con una invitación pendiente: ésos vinieron a
+               llenarlo. -->
+          <details class="activar-pliegue" id="activar-pliegue">
+            <summary class="btn btn-3 activar-abrir">
+              <span class="si-cerrado">Completar mis datos</span>
+              <span class="si-abierto">Cerrar el formulario</span>
+              <svg class="activar-flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="activar-campos">
+          <ul class="activar-puertas">
+            <li><b>¿Ya tienes tu Héroe de Rescate?</b> Adentro activas tu pase con el
+              código que vino con él.</li>
+            <li><b>¿Te invitó alguien?</b> Adentro pones su código y esa persona recibe
+              el reconocimiento de haberte traído.</li>
+            <li><b>¿Todavía no tienes ninguno?</b> Entras igual, y desde ahí puedes
+              adoptar el tuyo.</li>
+          </ul>
+          <label>Nombre y apellido
+            <input name="nombre" type="text" autocomplete="name" required>
+          </label>
+          <label><span>Código de tu Héroe <span class="opt">— solo si ya lo tienes</span></span>
+            <input name="ticket" type="text" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" maxlength="20" placeholder="ONCO-4K7M" aria-describedby="ticket-guia">
+          </label>
+          <p class="guia-codigo" id="ticket-guia" aria-live="polite">Así se ve: ONCO-4K7M. Puedes escribir solo los cuatro últimos.</p>
+          <label>Correo
+            <input name="correo" type="email" autocomplete="email" required>
+          </label>
+          <label>Teléfono
+            <input name="telefono" type="tel" autocomplete="tel" required>
+          </label>
+          <p class="activar-error" id="activar-error" role="status" hidden></p>
+          <button class="btn btn-3" type="submit">
+            <svg class="ico-btn" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+            Activar mi Boarding Pass
+          </button>
+            </div>
+          </details>
+        </form>
+        <figure class="qr-pieza">
+          <picture>
+            <source srcset="img/oso-compartir.avif" type="image/avif">
+            <img src="img/oso-compartir.webp" width="420" height="435" loading="lazy" decoding="async"
+                 alt="El Héroe de Rescate, el oso de peluche de la campaña">
+          </picture>
+          <figcaption>Tu Héroe de Rescate</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -1265,30 +1364,6 @@
         <figure><picture><source srcset="img/galeria/07-600.avif" type="image/avif"><img src="img/galeria/07-600.webp" width="600" height="797" loading="lazy" decoding="async" alt="Asistentes del congreso con sus Héroes de Rescate recién adoptados"></picture></figure>
         <figure><picture><source srcset="img/galeria/08-600.avif" type="image/avif"><img src="img/galeria/08-600.webp" width="600" height="452" loading="lazy" decoding="async" alt="Grupo de asistentes con sus bolsas de la campaña y el Héroe de Rescate gigante"></picture></figure>
         <figure><picture><source srcset="img/galeria/09-600.avif" type="image/avif"><img src="img/galeria/09-600.webp" width="600" height="452" loading="lazy" decoding="async" alt="Salón del Congreso Científico Internacional de Oncología en el Hotel Eurobuilding de Caracas"></picture></figure>
-      </div>
-
-      <!-- ── Tu foto con el Héroe ─────────────────────────────────────────
-           Va pegado a la galería porque es la misma idea: quien ve a otros
-           adoptando, adopta. La diferencia es que estas fotos las manda la
-           gente, no el equipo. -->
-      <div class="tufoto">
-        <h3 class="rotulo">Y tú, ¿ya tienes el tuyo?</h3>
-        <p class="tufoto-texto">Mándanos por WhatsApp una <b>foto con tu Héroe de
-          Rescate</b> y la publicamos en nuestras redes y acá mismo, en esta
-          página. Ver a alguien con su Héroe es lo que hace que otro quiera el
-          suyo.</p>
-        <a class="btn btn-1 tufoto-btn" data-wa="foto" href="https://wa.me/584241466595" target="_blank" rel="noopener">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 8.5h3.2l1.4-2h7.8l1.4 2H20a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1v-9a1 1 0 011-1z"/><circle cx="11.5" cy="13.5" r="3.4"/>
-          </svg>
-          Enviar mi foto por WhatsApp
-        </a>
-        <!-- ⚠️ EL PERMISO SE PIDE ANTES, NO DESPUÉS. Publicar la foto de
-             alguien sin que sepa que se va a publicar no se arregla borrándola
-             más tarde. También se ofrece la salida de mandar sólo al oso:
-             mucha gente quiere participar y no quiere salir. -->
-        <p class="tufoto-nota">Al enviarla nos autorizas a publicarla con la
-          campaña. Si prefieres no salir tú, manda sólo a tu Héroe: vale igual.</p>
       </div>
 
       <div class="grafico" id="grafico">
@@ -1519,75 +1594,28 @@
 
       <div class="redes" id="redes"></div>
 
-      <div class="qr-caja">
-        <!-- `onsubmit="return false"` es el cinturón: aunque el script no
-             llegue a engancharse, el navegador no manda los datos por la
-             dirección. -->
-        <form class="activar" id="form-pase" novalidate onsubmit="return false">
-          <h3 class="activar-titulo">Accede a tu Boarding Pass</h3>
-          <!-- ⚠️ EL TÍTULO DICE «ACCEDE» Y NO «ACTIVA», y la bajada cuenta las
-               TRES puertas. Decía sólo «activa», que es una de las tres, y las
-               otras dos quedaban escondidas: quien venía con el código de un
-               amigo, o quien todavía no compró nada, no sabía que este mismo
-               formulario era también para él. -->
-          <p class="activar-intro">Completa tus datos y entras: ahí ves la ruta que estás
-            financiando, encargas lo que quieras e invitas a otros.</p>
-          <p class="activar-vuelve" id="activar-vuelve" hidden>
-            ¿Ya te registraste? <a href="app/">Abre tu Boarding Pass</a>.
-          </p>
-          <!-- ⚠️ PLEGADO (Krea, 2026-11-23: «el que no tiene no debería ver todo
-               el formulario»). A la vista quedan el título, la bajada y el
-               botón; las tres puertas y los campos aparecen al tocarlo. Es un
-               `<details>` y no un botón con script: se abre sin JS y el lector
-               de pantalla anuncia solo si está abierto o cerrado. El script lo
-               abre cuando se llega con `#form-pase` («Activa tu Boarding Pass»,
-               en el hero) o con una invitación pendiente: ésos vinieron a
-               llenarlo. -->
-          <details class="activar-pliegue" id="activar-pliegue">
-            <summary class="btn btn-3 activar-abrir">
-              <span class="si-cerrado">Completar mis datos</span>
-              <span class="si-abierto">Cerrar el formulario</span>
-              <svg class="activar-flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </summary>
-            <div class="activar-campos">
-          <ul class="activar-puertas">
-            <li><b>¿Ya tienes tu Héroe de Rescate?</b> Adentro activas tu pase con el
-              código que vino con él.</li>
-            <li><b>¿Te invitó alguien?</b> Adentro pones su código y esa persona recibe
-              el reconocimiento de haberte traído.</li>
-            <li><b>¿Todavía no tienes ninguno?</b> Entras igual, y desde ahí puedes
-              adoptar el tuyo.</li>
-          </ul>
-          <label>Nombre y apellido
-            <input name="nombre" type="text" autocomplete="name" required>
-          </label>
-          <label><span>Código de tu Héroe <span class="opt">— solo si ya lo tienes</span></span>
-            <input name="ticket" type="text" autocomplete="off" autocapitalize="characters"
-                   spellcheck="false" maxlength="20" placeholder="ONCO-4K7M" aria-describedby="ticket-guia">
-          </label>
-          <p class="guia-codigo" id="ticket-guia" aria-live="polite">Así se ve: ONCO-4K7M. Puedes escribir solo los cuatro últimos.</p>
-          <label>Correo
-            <input name="correo" type="email" autocomplete="email" required>
-          </label>
-          <label>Teléfono
-            <input name="telefono" type="tel" autocomplete="tel" required>
-          </label>
-          <p class="activar-error" id="activar-error" role="status" hidden></p>
-          <button class="btn btn-3" type="submit">
-            <svg class="ico-btn" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
-            Activar mi Boarding Pass
-          </button>
-            </div>
-          </details>
-        </form>
-        <figure class="qr-pieza">
-          <picture>
-            <source srcset="img/oso-compartir.avif" type="image/avif">
-            <img src="img/oso-compartir.webp" width="420" height="435" loading="lazy" decoding="async"
-                 alt="El Héroe de Rescate, el oso de peluche de la campaña">
-          </picture>
-          <figcaption>Tu Héroe de Rescate</figcaption>
-        </figure>
+      <!-- ── Tu foto con el Héroe ─────────────────────────────────────────
+           Va pegado a la galería porque es la misma idea: quien ve a otros
+           adoptando, adopta. La diferencia es que estas fotos las manda la
+           gente, no el equipo. -->
+      <div class="tufoto">
+        <h3 class="rotulo">Y tú, ¿ya tienes el tuyo?</h3>
+        <p class="tufoto-texto">Mándanos por WhatsApp una <b>foto con tu Héroe de
+          Rescate</b> y la publicamos en nuestras redes y acá mismo, en esta
+          página. Ver a alguien con su Héroe es lo que hace que otro quiera el
+          suyo.</p>
+        <a class="btn btn-1 tufoto-btn" data-wa="foto" href="https://wa.me/584241466595" target="_blank" rel="noopener">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8.5h3.2l1.4-2h7.8l1.4 2H20a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1v-9a1 1 0 011-1z"/><circle cx="11.5" cy="13.5" r="3.4"/>
+          </svg>
+          Enviar mi foto por WhatsApp
+        </a>
+        <!-- ⚠️ EL PERMISO SE PIDE ANTES, NO DESPUÉS. Publicar la foto de
+             alguien sin que sepa que se va a publicar no se arregla borrándola
+             más tarde. También se ofrece la salida de mandar sólo al oso:
+             mucha gente quiere participar y no quiere salir. -->
+        <p class="tufoto-nota">Al enviarla nos autorizas a publicarla con la
+          campaña. Si prefieres no salir tú, manda sólo a tu Héroe: vale igual.</p>
       </div>
 
     </div>
@@ -1673,14 +1701,36 @@
   </section>
 </main>
 
+<!-- El índice de puntitos (Krea, 2026-11-28: «que el punto donde estoy resalta,
+     como tienen las web modernas, que esté a la derecha y marque las diferentes
+     secciones»). Uno por sección; el de la que se está leyendo, resaltado
+     (`aria-current`). Fuera de `<main>` y después: con el teclado se llega
+     después del contenido, no antes. Sin JS no aparece. -->
+<nav class="indice" id="indice" aria-label="Secciones de la página" hidden>
+  <ol>
+    <li><a href="#inicio" aria-label="Inicio"><span class="indice-nombre" aria-hidden="true">Inicio</span></a></li>
+    <li><a href="#datos" aria-label="Lo que lleva la campaña"><span class="indice-nombre" aria-hidden="true">Lo que lleva la campaña</span></a></li>
+    <li><a href="#como-funciona" aria-label="Cómo funciona"><span class="indice-nombre" aria-hidden="true">Cómo funciona</span></a></li>
+    <li><a href="#boarding-pass" aria-label="Tu Boarding Pass"><span class="indice-nombre" aria-hidden="true">Tu Boarding Pass</span></a></li>
+    <li><a href="#evento" aria-label="El evento"><span class="indice-nombre" aria-hidden="true">El evento</span></a></li>
+    <li><a href="#catalogo" aria-label="Adopta tu Héroe"><span class="indice-nombre" aria-hidden="true">Adopta tu Héroe</span></a></li>
+    <li><a href="#participan" aria-label="Ya se sumaron"><span class="indice-nombre" aria-hidden="true">Ya se sumaron</span></a></li>
+    <li><a href="#empresas" aria-label="Para empresas"><span class="indice-nombre" aria-hidden="true">Para empresas</span></a></li>
+    <li><a href="#compartir" aria-label="Compartir"><span class="indice-nombre" aria-hidden="true">Compartir</span></a></li>
+    <li><a href="#mision" aria-label="La misión"><span class="indice-nombre" aria-hidden="true">La misión</span></a></li>
+    <li><a href="#preguntas" aria-label="Preguntas frecuentes"><span class="indice-nombre" aria-hidden="true">Preguntas frecuentes</span></a></li>
+  </ol>
+</nav>
+
 <footer class="pie">
   <div class="bloque">
     <!-- Para volver arriba sin bajar el dedo once mil píxeles (Krea,
          2026-11-23). `#top` es el principio del documento por definición: no
          hace falta ningún elemento con ese id, y el desplazamiento suave lo da
          el `scroll-behavior` del `html`, que con «reducir movimiento» se apaga. -->
-    <a class="pie-subir" href="#top" aria-label="Volver al inicio de la página">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
+    <a class="pie-subir" href="#top">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
+      <span>Subir al inicio</span>
     </a>
     <div class="pie-marca">
       <!-- El mismo archivo que el logo del primer pliegue, ya descargado. Acá
@@ -1753,7 +1803,7 @@
      usar con el teclado. La arma el script con lo que manda el servidor; sin
      JS, o sin activaciones, no aparece. -->
 <aside class="burbuja" id="burbuja" aria-label="Últimas personas que activaron su código" hidden>
-  <p class="burbuja-titulo" id="burbuja-titulo">Las últimas 3 personas que compraron y activaron su código:</p>
+  <p class="burbuja-titulo" id="burbuja-titulo">Últimas 3 personas en comprar y activar su código:</p>
   <ul class="burbuja-nombres" id="burbuja-nombres"></ul>
   <p class="burbuja-gracias">¡Gracias!</p>
   <button class="burbuja-cerrar" type="button" id="burbuja-cerrar" aria-label="Cerrar el mensaje">
@@ -2006,10 +2056,10 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ── La burbuja del oso (2026-11-28) ───────────────────────────────────
      Krea: las últimas 3 personas que compraron y activaron su código, y un
      «¡Gracias!»; cuando alguien más activa, entra adelante y sale la más vieja
-     (eso lo hace el servidor). Acompaña sólo la PRIMERA aparición del oso en
-     la visita: cuando el oso se guarda por primera vez, no vuelve. La cruz
-     cierra la burbuja y deja al oso, y guarda la `version` que se cerró: la
-     burbuja vuelve sólo cuando hay nombres nuevos (decisión del 2026-11-28).
+     (eso lo hace el servidor). Acompaña al oso CADA VEZ que sale —al subir
+     desde el pie vuelven los dos (Krea, 2026-11-28; antes era sólo su primera
+     vuelta)—. La cruz cierra la burbuja y deja al oso, y guarda la `version`
+     que se cerró: vuelve sólo cuando hay nombres nuevos.
      Misma clave en la app: cerrada acá, cerrada allá.
      Los nombres van con `textContent`: los escribió cada persona en el
      formulario. */
@@ -2018,11 +2068,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var nada = { datos: function () {}, oso: function () {} };
     if (!caja) return nada;
     var CLAVE = 'cxv.burbuja';
-    var nombres = [], version = '', osoVisible = false, vuelta = 'antes', cerrada = '';
+    var nombres = [], version = '', osoVisible = false, cerrada = '';
     try { cerrada = localStorage.getItem(CLAVE) || ''; } catch (e) {}
     var ver = function () {
-      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada
-                                       && osoVisible && vuelta === 'durante');
+      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada && osoVisible);
     };
     document.getElementById('burbuja-cerrar').addEventListener('click', function () {
       cerrada = version;
@@ -2036,8 +2085,8 @@ document.addEventListener('DOMContentLoaded', function () {
         version = String(u.version);
         var n = nombres.length;
         document.getElementById('burbuja-titulo').textContent = n === 1
-          ? 'La última persona que compró y activó su código:'
-          : 'Las últimas ' + n + ' personas que compraron y activaron su código:';
+          ? 'Última persona en comprar y activar su código:'
+          : 'Últimas ' + n + ' personas en comprar y activar su código:';
         var ul = document.getElementById('burbuja-nombres');
         ul.textContent = '';
         nombres.forEach(function (x) {
@@ -2050,8 +2099,6 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       /* Lo llama el oso cada vez que entra o se guarda. */
       oso: function (visible) {
-        if (visible && vuelta === 'antes') vuelta = 'durante';
-        if (!visible && vuelta === 'durante') vuelta = 'despues';
         osoVisible = visible;
         ver();
       }
@@ -2295,9 +2342,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var asomaImg = document.getElementById('asoma-img');
     var osoHero = document.querySelector('.hero-oso');
     if (asoma && asomaImg && asomaImg.content && osoHero) {
-      var osoFuera = false, pieALaVista = false, formALaVista = false, asomaLista = false;
+      var osoFuera = false, pieALaVista = false, asomaLista = false;
       var verAsoma = function () {
-        var ver = asomaLista && osoFuera && !pieALaVista && !formALaVista;
+        var ver = asomaLista && osoFuera && !pieALaVista;
         asoma.toggleAttribute('data-ver', ver);
         burbuja.oso(ver);
       };
@@ -2321,18 +2368,36 @@ document.addEventListener('DOMContentLoaded', function () {
         pieALaVista = e[0].isIntersecting;
         verAsoma();
       }, { threshold: 0 }).observe(document.querySelector('.pie'));
-      // También se guarda mientras se ve el formulario del pase: le tapaba la
-      // etiqueta y el borde al campo «Nombre y apellido» (lo encontró el
-      // verificador, 2026-11-19), y ese formulario es lo que la página busca.
-      var formPaseVista = document.getElementById('form-pase');
-      if (formPaseVista) {
-        new IntersectionObserver(function (e) {
-          formALaVista = e[0].isIntersecting;
-          verAsoma();
-        }, { threshold: 0 }).observe(formPaseVista);
-      }
+      // ⚠️ YA NO SE GUARDA CON EL FORMULARIO A LA VISTA (Krea, 2026-11-28:
+      // «cuando scrolleo no debe desaparecer, a menos que llegue al footer, y
+      // aun así, cuando suba debe aparecer oso y burbuja»). Se guardaba porque
+      // le tapaba la etiqueta a «Nombre y apellido» (2026-11-19); lo que queda
+      // de eso es que con un campo enfocado se esconde, por CSS.
       if (document.readyState === 'complete') bajarAsoma();
       else window.addEventListener('load', bajarAsoma);
+    }
+
+    // ── El índice de puntitos (2026-11-28) ──
+    // La sección que cruza la mitad de la pantalla es la actual. Una franja y
+    // no «la más visible»: con secciones de alturas muy distintas, la más
+    // visible no es la que se está leyendo.
+    var indice = document.getElementById('indice');
+    if (indice) {
+      var puntos = Array.prototype.slice.call(indice.querySelectorAll('a[href^="#"]'));
+      var marcarPunto = function (id) {
+        puntos.forEach(function (a) {
+          if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      var espia = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) marcarPunto(e.target.id); });
+      }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+      puntos.forEach(function (a) {
+        var sec = document.getElementById(a.getAttribute('href').slice(1));
+        if (sec) espia.observe(sec);
+      });
+      indice.hidden = false;
     }
 
     // La cabecera se marca como fija cuando el hero queda atrás, no a los 60 px:

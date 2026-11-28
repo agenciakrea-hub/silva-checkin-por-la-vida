@@ -1811,8 +1811,8 @@
      que activaron un código con producto (las arma el servidor), y un
      «¡Gracias!». Acá no hay un oso grande que se vaya, así que entra al bajar.
      Se guarda al llegar al pie, con la bienvenida o el aviso de instalar a la
-     vista y —por CSS— con un campo enfocado. La burbuja acompaña sólo la
-     PRIMERA aparición del oso en la visita; la cruz la cierra, deja al oso y
+     vista y —por CSS— con un campo enfocado. La burbuja acompaña al oso cada
+     vez que sale (Krea, 2026-11-28); la cruz la cierra, deja al oso y
      guarda la `version` en `cxv.burbuja`, la misma clave de la portada:
      cerrada allá, cerrada acá, y vuelve sólo con nombres nuevos.
      ⚠️ COPIA DEL MÓDULO DE LA PORTADA (`index.html`, «La burbuja del oso»):
@@ -1822,11 +1822,10 @@
     var nada = { datos: function () {}, oso: function () {} };
     if (!caja) return nada;
     var CLAVE = 'cxv.burbuja';
-    var nombres = [], version = '', osoVisible = false, vuelta = 'antes', cerrada = '';
+    var nombres = [], version = '', osoVisible = false, cerrada = '';
     try { cerrada = localStorage.getItem(CLAVE) || ''; } catch (e) {}
     var ver = function () {
-      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada
-                                       && osoVisible && vuelta === 'durante');
+      caja.toggleAttribute('data-ver', nombres.length > 0 && !!version && version !== cerrada && osoVisible);
     };
     $('burbuja-cerrar').addEventListener('click', function () {
       cerrada = version;
@@ -1840,8 +1839,8 @@
         version = String(u.version);
         var n = nombres.length;
         $('burbuja-titulo').textContent = n === 1
-          ? 'La \u00faltima persona que compr\u00f3 y activ\u00f3 su c\u00f3digo:'
-          : 'Las \u00faltimas ' + n + ' personas que compraron y activaron su c\u00f3digo:';
+          ? '\u00daltima persona en comprar y activar su c\u00f3digo:'
+          : '\u00daltimas ' + n + ' personas en comprar y activar su c\u00f3digo:';
         var ul = $('burbuja-nombres');
         ul.textContent = '';
         nombres.forEach(function (x) {
@@ -1853,8 +1852,6 @@
         ver();
       },
       oso: function (visible) {
-        if (visible && vuelta === 'antes') vuelta = 'durante';
-        if (!visible && vuelta === 'durante') vuelta = 'despues';
         osoVisible = visible;
         ver();
       }
@@ -1985,7 +1982,7 @@
               if (reg.active) {
                 reg.active.postMessage({ tipo: 'push-datos', api: API, token: yo.token });
               }
-              aviso.textContent = 'Listo. Te avisamos cuando la ruta cambie de etapa.';
+              aviso.textContent = 'Listo. Te vamos a avisar cuando haya novedades de tu vuelo.';
               setTimeout(function () { $('avisos').hidden = true; }, 2600);
             });
           });

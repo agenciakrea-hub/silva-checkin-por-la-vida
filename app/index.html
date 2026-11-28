@@ -1032,7 +1032,7 @@
   html:has(input:focus,textarea:focus,select:focus,:focus-visible:not(.burbuja *)) .burbuja{visibility:hidden;}
   .burbuja{--oso:clamp(4rem,min(26vw,21vh),9rem);--piso:calc(1rem + env(safe-area-inset-bottom,0px));
     position:fixed;z-index:39;left:calc(var(--oso) * .82);bottom:calc(var(--piso) + var(--oso) * 1.2);
-    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.7rem 2.7rem .75rem .9rem;
+    width:max-content;max-width:min(60vw,17rem);margin:0;padding:.5rem .7rem .55rem .75rem;
     background:#fffdf8;color:var(--navy);border:1.5px solid var(--paper-edge);border-radius:16px;
     box-shadow:0 5px 12px rgba(8,50,70,.2);font:400 .86rem/1.35 var(--sans);
     transform-origin:0 100%;visibility:hidden;opacity:0;transform:scale(.6);
@@ -1043,14 +1043,16 @@
   .burbuja::before{content:"";position:absolute;left:-9px;bottom:14px;width:16px;height:16px;
     background:inherit;border-left:1.5px solid var(--paper-edge);border-bottom:1.5px solid var(--paper-edge);
     transform:rotate(45deg);}
-  .burbuja-titulo{margin:0 0 .3rem;font-weight:600;}
+  /* Compacta (Krea, 2026-11-28: «ocupa espacio innecesario»): la cruz ya no
+     reserva una columna a la derecha de toda la burbuja, sólo del título. */
+  .burbuja-titulo{margin:0 0 .2rem;padding-right:1.75rem;font-weight:600;font-size:.8rem;line-height:1.25;}
   .burbuja-nombres{margin:0;padding:0;list-style:none;}
-  .burbuja-nombres li{font-weight:700;overflow-wrap:anywhere;}
-  .burbuja-gracias{margin:.35rem 0 0;font:700 1.05rem/1.2 var(--titulo);text-transform:uppercase;
+  .burbuja-nombres li{font-weight:700;line-height:1.3;overflow-wrap:anywhere;}
+  .burbuja-gracias{margin:.2rem 0 0;font:700 .95rem/1.15 var(--titulo);text-transform:uppercase;
     letter-spacing:.03em;color:var(--orange-papel);}
-  .burbuja-cerrar{position:absolute;top:.15rem;right:.15rem;width:44px;height:44px;display:grid;
+  .burbuja-cerrar{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;
     place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--navy);cursor:pointer;}
-  .burbuja-cerrar svg{width:22px;height:22px;}
+  .burbuja-cerrar svg{width:20px;height:20px;}
   @media (hover:hover){.burbuja-cerrar:hover{background:rgba(14,42,92,.08);}}
   /* ⚠️ CON LA PANTALLA BAJA NO SALE: con un teléfono acostado (375 px de alto)
      la burbuja subía hasta meterse bajo la cabecera pegada arriba, cruz
@@ -1615,13 +1617,18 @@
          permiso de notificaciones apenas alguien abre una app es la forma más
          rápida de que lo niegue para siempre: el navegador recuerda el «no» y
          no vuelve a preguntar. Se ofrece cuando la persona ya tiene algo que
-         esperar, que es cuando la respuesta va a ser «sí». -->
+         esperar, que es cuando la respuesta va a ser «sí».
+         ⚠️ GENÉRICO A PROPÓSITO (Krea, 2026-11-28). Decía «Nada más: ni
+         promociones, ni recordatorios, ni nada que no sea este vuelo», y los
+         avisos personales («¡Ya apareces en nuestra web!») lo rompían. Krea:
+         «debería ser más genérico, activar notificaciones, y así además podremos
+         notificarte cuando despegue el vuelo, o cosas así». No promete «nada
+         más»: si se agrega otro aviso, no hay que volver a tocar esto. -->
     <section class="avisos enPapel" id="avisos" hidden aria-labelledby="t-avisos">
-      <h2 id="t-avisos">¿Te avisamos cuando despegue?</h2>
-      <p class="avisos-bajada">Una notificación cuando tu ruta cambie de etapa —y
-        otra cuando llegue—. Nada más: ni promociones, ni recordatorios, ni nada
-        que no sea este vuelo.</p>
-      <button class="btn btn-1" type="button" id="btn-avisos">Sí, avísenme</button>
+      <h2 id="t-avisos">Activa las notificaciones</h2>
+      <p class="avisos-bajada">Así te avisamos cuando despegue tu vuelo, cuando tu
+        nombre aparezca en la web y con otras novedades de la campaña.</p>
+      <button class="btn btn-1" type="button" id="btn-avisos">Activar notificaciones</button>
       <p class="aviso" id="avisos-aviso" role="status"></p>
     </section>
 
@@ -1785,7 +1792,7 @@
     </picture>
   </template>
   <aside class="burbuja" id="burbuja" aria-label="Últimas personas que activaron su código" hidden>
-    <p class="burbuja-titulo" id="burbuja-titulo">Las últimas 3 personas que compraron y activaron su código:</p>
+    <p class="burbuja-titulo" id="burbuja-titulo">Últimas 3 personas en comprar y activar su código:</p>
     <ul class="burbuja-nombres" id="burbuja-nombres"></ul>
     <p class="burbuja-gracias">¡Gracias!</p>
     <button class="burbuja-cerrar" type="button" id="burbuja-cerrar" aria-label="Cerrar el mensaje">
