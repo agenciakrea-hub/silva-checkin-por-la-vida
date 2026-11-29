@@ -1971,6 +1971,16 @@
             applicationServerKey: claveABytes(r.clave)
           }).then(function (sus) {
             var j = sus.toJSON ? sus.toJSON() : {};
+            /* ⚠️ LOS DATOS DEL WORKER, ANTES DE AVISARLE AL SERVIDOR (2026-11-29).
+               Iban con la respuesta, y el servidor, al guardar la suscripción,
+               ya manda el «¡Ya apareces en nuestra web!»: el push llegaba con
+               el worker sin saber a quién preguntar, mostraba «Hay novedades de
+               la ruta» y el aviso de verdad quedaba gastado. Lo encontró la
+               segunda revisión de los avisos personales, reproducido en
+               Chromium. */
+            if (reg.active) {
+              reg.active.postMessage({ tipo: 'push-datos', api: API, token: yo.token });
+            }
             return alServidor({
               action: 'suscripcion_guardar', token: yo.token,
               endpoint: j.endpoint || sus.endpoint, dispositivo: dispositivoId()
@@ -1978,7 +1988,9 @@
               if (!g || !g.ok) throw new Error(g && g.motivo);
               escribir(K_AVISOS, 'si');
               /* ⚠️ EL WORKER NO TIENE `localStorage`: lo que va a necesitar
-                 cuando lo despierten se lo dejamos en IndexedDB, por mensaje. */
+                 cuando lo despierten se lo dejamos en IndexedDB, por mensaje.
+                 Ya salió arriba, antes del pedido; se repite por si el worker
+                 activo cambió mientras tanto. */
               if (reg.active) {
                 reg.active.postMessage({ tipo: 'push-datos', api: API, token: yo.token });
               }

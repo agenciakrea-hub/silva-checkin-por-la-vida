@@ -19,7 +19,7 @@
  */
 'use strict';
 
-const VERSION = 'v80';
+const VERSION = 'v81';
 const CACHE   = 'checkin-app-' + VERSION;
 
 /* Lo que hace falta para que la pantalla se dibuje entera sin red. Las cifras
@@ -200,6 +200,7 @@ self.addEventListener('push', event => {
       texto: 'Hay novedades de la ruta que ayudaste a financiar.'
     };
     let aviso = POR_DEFECTO, estado = '', vuelo = '', personal = '', etapa = null;
+    let respondio = false, personales = [];
     try {
       const yo = await leerBD('yo');
       if (yo && yo.api) {
@@ -222,6 +223,15 @@ self.addEventListener('push', event => {
         }).then(r => r.text()).then(t => { try { return JSON.parse(t); } catch (e) { return null; } })
           .catch(() => null);
         const r = await Promise.race([pedido, corte]);
+        if (r && r.ok) {
+          respondio = true;
+          /* Todos los personales pendientes de este teléfono (5c). Un servidor
+             de antes manda uno solo, en `aviso`. */
+          personales = Array.isArray(r.personales) ? r.personales.filter(p => p && p.titulo && p.tipo) : [];
+          if (!personales.length && r.personal && r.aviso && r.aviso.titulo) {
+            personales = [{ tipo: r.personal, titulo: r.aviso.titulo, texto: r.aviso.texto }];
+          }
+        }
         if (r && r.ok && r.aviso && r.aviso.titulo) {
           aviso = r.aviso; estado = r.estado || '';
           /* De qué ruta habla este aviso. Desde que una empresa puede financiar
@@ -258,15 +268,17 @@ self.addEventListener('push', event => {
        «tu ruta está en el aire», o al revés. Y no pasa por la marca de «ya lo
        vi» de la ruta: el servidor ya lo da una sola vez por teléfono. El de la
        web abre la portada, donde está su nombre; el del ranking, la app. */
-    if (personal) {
-      await guardarBD({ id: 'ultimoPersonal', tipo: personal, titulo: aviso.titulo, texto: aviso.texto, t: Date.now() });
-      await self.registration.showNotification(aviso.titulo, {
-        body: aviso.texto,
-        icon: '../img/icon-192.png',
-        badge: '../img/icon-192.png',
-        tag: 'cxv-personal-' + personal,
-        data: { url: personal === 'web' ? '../' : './' }
-      });
+    if (personal && personales.length) {
+      await guardarBD({ id: 'ultimoPersonal', lista: personales, t: Date.now() });
+      for (const p of personales) {
+        await self.registration.showNotification(p.titulo, {
+          body: p.texto,
+          icon: '../img/icon-192.png',
+          badge: '../img/icon-192.png',
+          tag: 'cxv-personal-' + p.tipo,
+          data: { url: p.tipo === 'web' ? '../' : './' }
+        });
+      }
       /* ⚠️ Y LA ETAPA, SI ES NUEVA PARA ESTE TELÉFONO (5b, 2026-11-28). El push
          que despertó al worker pudo ser el de la etapa: si el personal se lo
          ganaba, esa etapa no se volvía a mandar nunca y este teléfono la
@@ -290,23 +302,31 @@ self.addEventListener('push', event => {
       }
       return;
     }
-    /* ⚠️ SIN NADA DE LA RUTA QUE DECIR —una etapa sin aviso, o el servidor que
-       no contestó— Y CON UN PERSONAL DE LAS ÚLTIMAS 24 H, SE REPITE ÉSE, EN
-       SILENCIO Y CON SU ETIQUETA (5b). Casi siempre es el mismo push entregado
-       dos veces: el genérico «Hay novedades de la ruta» anunciaba una novedad
-       que no había. Algo hay que mostrar: un push sin notificación hace que el
-       navegador muestre la suya. */
-    if (!estado) {
+    /* ⚠️ EL SERVIDOR CONTESTÓ QUE NO HAY NADA NUEVO —ni personal ni una etapa
+       con aviso— Y HUBO PERSONALES EN LAS ÚLTIMAS 24 H: se repiten ésos, EN
+       SILENCIO y con su etiqueta (5b). Casi siempre es el mismo push entregado
+       dos veces, y el genérico «Hay novedades de la ruta» anunciaba una
+       novedad que no había. Algo hay que mostrar: un push sin notificación hace
+       que el navegador muestre la suya.
+       ⚠️ SÓLO SI CONTESTÓ (5c). Sin respuesta no se sabe qué push era: si era
+       el de una etapa nueva, repetir el personal viejo en silencio la tapaba
+       para siempre. Sin respuesta, el genérico, como siempre. */
+    if (!estado && respondio) {
       const ult = await leerBD('ultimoPersonal');
-      if (ult && ult.titulo && Date.now() - (ult.t || 0) < 86400000) {
-        return self.registration.showNotification(ult.titulo, {
-          body: ult.texto,
-          icon: '../img/icon-192.png',
-          badge: '../img/icon-192.png',
-          tag: 'cxv-personal-' + ult.tipo,
-          silent: true,
-          data: { url: ult.tipo === 'web' ? '../' : './' }
-        });
+      const lista = ult && Array.isArray(ult.lista) ? ult.lista
+                  : (ult && ult.titulo ? [{ tipo: ult.tipo, titulo: ult.titulo, texto: ult.texto }] : []);
+      if (lista.length && Date.now() - (ult.t || 0) < 86400000) {
+        for (const p of lista) {
+          await self.registration.showNotification(p.titulo, {
+            body: p.texto,
+            icon: '../img/icon-192.png',
+            badge: '../img/icon-192.png',
+            tag: 'cxv-personal-' + p.tipo,
+            silent: true,
+            data: { url: p.tipo === 'web' ? '../' : './' }
+          });
+        }
+        return;
       }
     }
     const visto = await leerBD('visto');
